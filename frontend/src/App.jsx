@@ -1,13 +1,13 @@
-import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
-import Navbar from './components/Navbar';
-import Sidebar from './components/Sidebar';
-import Footer from './components/Footer';
-import DashBoard from './pages/DashBoard';
-import DonationsPage from './pages/DonationsPage';
-import PickupsPage from './pages/PickupsPage';
-import AnalyticsPage from './pages/AnalyticsPage';
-import SettingsPage from './pages/SettingsPage';
+import React from 'react'
+import { Routes, Route, Navigate } from 'react-router-dom'
+import Navbar from './components/Navbar'
+import Sidebar from './components/Sidebar'
+import Footer from './components/Footer'
+import DashBoard from './pages/DashBoard'
+import AboutPage from './pages/AboutPage'
+import DonationsPage from './pages/DonationsPage'
+import SettingsPage from './pages/SettingsPage'
+import LoginPage from './pages/LoginPage'
 
 const App = () => {
   return (
@@ -15,21 +15,21 @@ const App = () => {
       <Navbar />
       <div className="flex flex-1">
         <Sidebar />
-        <main className="flex-1 p-6 max-w-7xl">
+        <main className="flex-1 p-6 max-w-6xl">
           <Routes>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/" element={<Navigate to="/donations" replace />} />
             <Route path="/dashboard" element={<DashBoard />} />
+            <Route path="/about" element={<AboutPage />} />
             <Route path="/donations" element={<DonationsPage />} />
-            <Route path="/pickups" element={<PickupsPage />} />
-            <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="*" element={<Navigate to="/donations" replace />} />
           </Routes>
         </main>
       </div>
       <Footer />
     </div>
-  );
-};
+  )
+}
 
-export default App;
+export default App

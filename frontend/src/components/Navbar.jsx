@@ -1,26 +1,29 @@
-import React from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import React from 'react'
+import { Link, NavLink } from 'react-router-dom'
 
 const Navbar = () => {
-  const navLinkStyle = ({ isActive }) =>
-    isActive
-      ? "text-white font-semibold underline underline-offset-4"
-      : "text-sky-100 hover:text-white transition";
+  const linkClass = ({ isActive }) =>
+    isActive ? 'underline font-semibold' : 'hover:underline'
 
   return (
-    <nav className="bg-sky-600 text-white px-6 py-3.5 flex items-center justify-between shadow-sm sticky top-0 z-50">
-      <Link to="/" className="text-lg font-bold tracking-tight">
+    <nav className="bg-sky-500 text-white px-6 py-3 flex items-center justify-between">
+      <Link to="/" className="text-lg font-bold">
         Hyperlocal Food Rescue
       </Link>
-      <div className="flex gap-6 text-sm items-center">
-        <NavLink to="/dashboard" className={navLinkStyle}>Dashboard</NavLink>
-        <NavLink to="/donations" className={navLinkStyle}>Donations</NavLink>
-        <NavLink to="/pickups" className={navLinkStyle}>Pickups</NavLink>
-        <NavLink to="/analytics" className={navLinkStyle}>Analytics</NavLink>
-        <NavLink to="/settings" className={navLinkStyle}>Settings</NavLink>
+      <div className="flex items-center gap-5 text-sm">
+        <NavLink to="/dashboard" className={linkClass}>Dashboard</NavLink>
+        <NavLink to="/about" className={linkClass}>About</NavLink>
+        <NavLink to="/donations" className={linkClass}>Donations</NavLink>
+        <NavLink to="/settings" className={linkClass}>Settings</NavLink>
+        <Link
+          to="/login"
+          className="bg-white text-sky-600 font-bold px-3 py-1 rounded text-xs"
+        >
+          LOGIN
+        </Link>
       </div>
     </nav>
-  );
-};
+  )
+}
 
-export default Navbar;
+export default Navbar

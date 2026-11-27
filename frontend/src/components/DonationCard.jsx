@@ -1,17 +1,15 @@
-import React from 'react';
+import React from 'react'
 
 const DonationCard = ({ Title, DonationId, Category }) => {
   return (
-    <div className="border border-gray-200 p-4 rounded-xl bg-white shadow-sm hover:shadow transition">
-      <h4 className="font-bold text-gray-900 text-base">{Title}</h4>
-      <p className="text-gray-500 text-xs mt-1">
-        Listing ID: <span className="font-semibold text-gray-700">{DonationId}</span>
-      </p>
-      <span className="inline-block mt-3 text-xs bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full font-semibold">
+    <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+      <h4 className="font-bold text-sm text-gray-900">{Title}</h4>
+      <p className="text-xs text-gray-500 mt-1">Listing ID: {DonationId}</p>
+      <span className="inline-block mt-2 text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded font-semibold">
         {Category}
       </span>
     </div>
-  );
-};
+  )
+}
 
-export default DonationCard;
+export default DonationCard
