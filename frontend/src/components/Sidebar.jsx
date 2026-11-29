@@ -15,6 +15,7 @@ const Sidebar = () => {
         <NavLink to="/about" className={linkClass}>About</NavLink>
         <NavLink to="/donations" className={linkClass}>Donations</NavLink>
         <NavLink to="/settings" className={linkClass}>Settings</NavLink>
+        <NavLink to="/crash" className={linkClass}>Test Crash</NavLink>
         <NavLink to="/login" className={linkClass}>Login</NavLink>
       </div>
     </aside>
