@@ -7,8 +7,8 @@ class ErrorBoundary extends React.Component {
     return { hasError: true }
   }
 
-  componentDidCatch(err) {
-    console.error(err)
+  componentDidCatch(err, info) {
+    console.error('[ErrorBoundary]', err, info)
   }
 
   render() {

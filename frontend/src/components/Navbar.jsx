@@ -14,6 +14,8 @@ const Navbar = () => {
         <NavLink to="/dashboard" className={linkClass}>Dashboard</NavLink>
         <NavLink to="/about" className={linkClass}>About</NavLink>
         <NavLink to="/donations" className={linkClass}>Donations</NavLink>
+        <NavLink to="/users" className={linkClass}>Users</NavLink>
+        <NavLink to="/tasks" className={linkClass}>Tasks</NavLink>
         <NavLink to="/settings" className={linkClass}>Settings</NavLink>
         <Link
           to="/login"
