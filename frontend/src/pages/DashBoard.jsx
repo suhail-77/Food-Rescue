@@ -1,125 +1,140 @@
 import React, { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import api from '../lib/api'
-import DonationCard from '../components/DonationCard'
-import UserForm from '../components/UserForm'
-import TaskForm from '../components/TaskForm'
-import UserCard from '../components/UserCard'
-import TaskCard from '../components/TaskCard'
+import { useAuth } from '../context/AuthContext'
+import { getDonationImage } from '../config/foodImages'
 
 const DashBoard = () => {
-  const [users, setUsers] = useState([])
+  const { user } = useAuth()
+  const [stats, setStats] = useState(null)
+  const [donations, setDonations] = useState([])
   const [tasks, setTasks] = useState([])
   const [error, setError] = useState('')
 
   useEffect(() => {
-    Promise.all([api.get('/api/users'), api.get('/api/tasks')])
-      .then(([uRes, tRes]) => {
-        setUsers(uRes.data)
-        setTasks(tRes.data)
+    Promise.all([
+      api.get('/api/stats'),
+      api.get('/api/donations'),
+      api.get('/api/tasks'),
+    ])
+      .then(([sRes, dRes, tRes]) => {
+        setStats(sRes.data)
+        setDonations(Array.isArray(dRes.data) ? dRes.data : [])
+        setTasks(Array.isArray(tRes.data) ? tRes.data : [])
       })
       .catch((err) => setError(err.response?.data?.message || err.message))
   }, [])
 
-  const addUser = async (data) => {
-    try {
-      setError('')
-      const res = await api.post('/api/users', data)
-      setUsers((prev) => [res.data, ...prev])
-    } catch (err) {
-      setError(err.response?.data?.message || err.message)
-    }
-  }
-
-  const updateUser = async (id, data) => {
-    const res = await api.put(`/api/users/${id}`, data)
-    setUsers((prev) => prev.map((u) => (u._id === id ? res.data : u)))
-  }
-
-  const deleteUser = async (id) => {
-    await api.delete(`/api/users/${id}`)
-    setUsers((prev) => prev.filter((u) => u._id !== id))
-  }
-
-  const addTask = async (data) => {
-    try {
-      setError('')
-      const res = await api.post('/api/tasks', data)
-      setTasks((prev) => [res.data, ...prev])
-    } catch (err) {
-      setError(err.response?.data?.message || err.message)
-    }
-  }
-
-  const updateTask = async (id, data) => {
-    const res = await api.put(`/api/tasks/${id}`, data)
-    setTasks((prev) => prev.map((t) => (t._id === id ? res.data : t)))
-  }
-
-  const deleteTask = async (id) => {
-    await api.delete(`/api/tasks/${id}`)
-    setTasks((prev) => prev.filter((t) => t._id !== id))
-  }
-
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-bold">Dashboard</h1>
-      <div className="flex flex-wrap gap-8">
+      <div className="bg-white border border-gray-200 rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs text-gray-600">Total Donations</p>
-          <p className="text-xl font-bold">128</p>
+          <h1 className="text-2xl font-bold text-gray-800">Dashboard</h1>
+          <p className="text-sm text-gray-500 mt-1">
+            Welcome, {user?.name} ({user?.role}). Monitor food donations and pickup tasks.
+          </p>
         </div>
-        <div>
-          <p className="text-xs text-gray-600">Total Users</p>
-          <p className="text-xl font-bold">{users.length}</p>
+        <Link
+          to="/donations"
+          className="bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-medium px-4 py-2 rounded w-fit"
+        >
+          + Create Donation
+        </Link>
+      </div>
+
+      {error && (
+        <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded text-sm">
+          {error}
         </div>
-        <div>
-          <p className="text-xs text-gray-600">Total Tasks</p>
-          <p className="text-xl font-bold">{tasks.length}</p>
+      )}
+
+      {/* Simple Stats Grid */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="bg-white border border-gray-200 rounded-lg p-4">
+          <p className="text-xs text-gray-500">Total Donations</p>
+          <p className="text-2xl font-bold text-gray-800 mt-1">{stats?.totalDonations ?? 0}</p>
         </div>
-        <div>
-          <p className="text-xs text-gray-600">Pickup Rate</p>
-          <p className="text-xl font-bold">96%</p>
+        <div className="bg-white border border-gray-200 rounded-lg p-4">
+          <p className="text-xs text-gray-500">Available</p>
+          <p className="text-2xl font-bold text-emerald-700 mt-1">{stats?.availableDonations ?? 0}</p>
+        </div>
+        <div className="bg-white border border-gray-200 rounded-lg p-4">
+          <p className="text-xs text-gray-500">Total Users</p>
+          <p className="text-2xl font-bold text-gray-800 mt-1">{stats?.totalUsers ?? 0}</p>
+        </div>
+        <div className="bg-white border border-gray-200 rounded-lg p-4">
+          <p className="text-xs text-gray-500">NGOs</p>
+          <p className="text-2xl font-bold text-gray-800 mt-1">{stats?.totalNGOs ?? 0}</p>
+        </div>
+        <div className="bg-white border border-gray-200 rounded-lg p-4">
+          <p className="text-xs text-gray-500">Volunteers</p>
+          <p className="text-2xl font-bold text-gray-800 mt-1">{stats?.totalVolunteers ?? 0}</p>
+        </div>
+        <div className="bg-white border border-gray-200 rounded-lg p-4">
+          <p className="text-xs text-gray-500">Completed Pickups</p>
+          <p className="text-2xl font-bold text-emerald-700 mt-1">{stats?.completedPickups ?? 0}</p>
         </div>
       </div>
 
-      {error && <p className="text-xs text-red-600 font-bold">{error}</p>}
+      {/* Recent Donations */}
+      <div className="bg-white border border-gray-200 rounded-lg p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-gray-800">Recent Donations</h2>
+          <Link to="/donations" className="text-xs text-emerald-700 hover:underline font-medium">
+            View All
+          </Link>
+        </div>
 
-      <div className="flex flex-wrap gap-8">
-        <UserForm onAdd={addUser} />
-        <TaskForm users={users} onAdd={addTask} />
+        {donations.length === 0 ? (
+          <p className="text-sm text-gray-500">No donations yet.</p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {donations.slice(0, 6).map((d) => (
+              <div key={d._id} className="border border-gray-200 rounded-lg overflow-hidden bg-white">
+                <img
+                  src={getDonationImage(d)}
+                  alt={d.foodItem}
+                  className="w-full h-36 object-cover bg-gray-100"
+                />
+                <div className="p-3 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-semibold text-sm text-gray-800 truncate">{d.foodItem}</h3>
+                    <span className="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">
+                      {d.status || 'Available'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-500">
+                    {d.category} • {d.quantityKg} kg
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
-      <div>
-        <h2 className="text-base font-bold mb-2">Users</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {users.map((user) => (
-            <UserCard key={user._id} user={user} onUpdate={updateUser} onDelete={deleteUser} />
-          ))}
+      {/* Recent Tasks */}
+      <div className="bg-white border border-gray-200 rounded-lg p-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-gray-800">Recent Tasks</h2>
+          <Link to="/tasks" className="text-xs text-emerald-700 hover:underline font-medium">
+            View All
+          </Link>
         </div>
-      </div>
-
-      <div>
-        <h2 className="text-base font-bold mb-2">Tasks</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {tasks.map((task) => (
-            <TaskCard
-              key={task._id}
-              task={task}
-              onUpdate={updateTask}
-              onToggleStatus={(t) => updateTask(t._id, { status: 'Completed' })}
-              onDelete={deleteTask}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h2 className="text-base font-bold mb-2">Featured Donations</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <DonationCard Title="SURPLUS BAKERY LOAVES" DonationId="DON-101" Category="Bakery & Bread" />
-          <DonationCard Title="COOKED RICE & CURRY" DonationId="DON-102" Category="Cooked Meals" />
-          <DonationCard Title="FRESH PRODUCE BOX" DonationId="DON-103" Category="Fresh Produce" />
-        </div>
+        {tasks.length === 0 ? (
+          <p className="text-sm text-gray-500">No tasks found.</p>
+        ) : (
+          <ul className="divide-y divide-gray-200 text-sm">
+            {tasks.slice(0, 5).map((t) => (
+              <li key={t._id} className="py-2 flex items-center justify-between gap-2">
+                <span className="font-medium text-gray-800 truncate">{t.title}</span>
+                <span className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-700">
+                  {t.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   )

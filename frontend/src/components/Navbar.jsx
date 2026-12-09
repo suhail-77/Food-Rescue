@@ -1,30 +1,46 @@
 import React from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
 const Navbar = () => {
-  const linkClass = ({ isActive }) =>
-    isActive ? 'underline font-semibold' : 'hover:underline'
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = async () => {
+    await logout()
+    navigate('/login')
+  }
 
   return (
-    <nav className="bg-sky-500 text-white px-6 py-3 flex items-center justify-between">
-      <Link to="/" className="text-lg font-bold">
+    <header className="bg-emerald-700 text-white px-6 py-3 flex items-center justify-between">
+      <Link to="/dashboard" className="text-lg font-bold tracking-tight">
         Hyperlocal Food Rescue
       </Link>
-      <div className="flex items-center gap-5 text-sm">
-        <NavLink to="/dashboard" className={linkClass}>Dashboard</NavLink>
-        <NavLink to="/about" className={linkClass}>About</NavLink>
-        <NavLink to="/donations" className={linkClass}>Donations</NavLink>
-        <NavLink to="/users" className={linkClass}>Users</NavLink>
-        <NavLink to="/tasks" className={linkClass}>Tasks</NavLink>
-        <NavLink to="/settings" className={linkClass}>Settings</NavLink>
-        <Link
-          to="/login"
-          className="bg-white text-sky-600 font-bold px-3 py-1 rounded text-xs"
-        >
-          LOGIN
-        </Link>
+
+      <div className="flex items-center gap-3 text-sm">
+        {user ? (
+          <>
+            <span className="hidden sm:inline">
+              {user.name} ({user.role})
+            </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="bg-white text-emerald-800 font-medium px-3 py-1 rounded hover:bg-emerald-50"
+            >
+              Logout
+            </button>
+          </>
+        ) : (
+          <Link
+            to="/login"
+            className="bg-white text-emerald-800 font-medium px-3 py-1 rounded hover:bg-emerald-50"
+          >
+            Sign In
+          </Link>
+        )}
       </div>
-    </nav>
+    </header>
   )
 }
 
